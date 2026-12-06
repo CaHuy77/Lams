@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Tổng quan', 'dashboard', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card stat-card"><div class="card-body">
+            <div class="text-muted small">Phòng máy</div>
+            <div class="stat-num " th:text="${summary.rooms}">0</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card stat-card"><div class="card-body">
+            <div class="text-muted small">Thiết bị</div>
+            <div class="stat-num " th:text="${summary.devices}">0</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card stat-card"><div class="card-body">
+            <div class="text-muted small">Sự cố mới</div>
+            <div class="stat-num text-primary" th:text="${summary.newCount}">0</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card stat-card"><div class="card-body">
+            <div class="text-muted small">Đang xử lý</div>
+            <div class="stat-num text-warning" th:text="${summary.inProgress}">0</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card stat-card"><div class="card-body">
+            <div class="text-muted small">Đã hoàn thành</div>
+            <div class="stat-num text-success" th:text="${summary.completed}">0</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card stat-card"><div class="card-body">
+            <div class="text-muted small">Thiết bị cảnh báo</div>
+            <div class="stat-num text-danger" th:text="${summary.alerts}">0</div>
+        </div></div>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header fw-bold">Sự cố gần đây</div>
+            <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Mã</th><th>Thiết bị</th><th>Loại lỗi</th><th>Trạng thái</th><th>Thời gian gửi</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${incidents}">
+                    <td><a th:href="@{/incidents/{id}(id=${i.id})}" th:text="'#' + ${i.id}">#1</a></td>
+                    <td th:text="${i.device.code}">PC-A101-01</td>
+                    <td th:text="${i.errorType.name}">Loại lỗi</td>
+                    <td><span th:replace="~{fragments/common :: statusBadge(${i.status})}"></span></td>
+                    <td th:text="${#temporals.format(i.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(incidents)}"><td colspan="5" class="text-center text-muted">Chưa có dữ liệu</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-danger h-100">
+            <div class="card-header bg-danger-subtle fw-bold">Thiết bị cảnh báo</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center" th:each="a : ${alerts}">
+                    <span>
+                        <a th:href="@{/incidents(deviceCode=${a.deviceCode})}" class="fw-bold" th:text="${a.deviceCode}">PC-A101-05</a><br>
+                        <small class="text-muted" th:text="${a.roomName}">Phòng</small>
+                    </span>
+                    <span class="badge text-bg-danger" th:text="${a.incidentCount} + ' sự cố'">4 sự cố</span>
+                </li>
+                <li class="list-group-item text-muted" th:if="${#lists.isEmpty(alerts)}">Không có thiết bị cần cảnh báo</li>
+            </ul>
+            <div class="card-footer small text-muted" th:text="|Ngưỡng: từ ${threshold} sự cố trong ${windowDays} ngày gần nhất|"></div>
+        </div>
+        <a class="btn btn-outline-primary mt-2" th:href="@{/admin/statistics}">Xem thống kê và cảnh báo</a>
+    </div>
+</div>
+</section>
+</body>
+</html>

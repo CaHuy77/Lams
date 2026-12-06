@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Chi tiết sự cố', 'incidents', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0" th:text="|Sự cố #${incident.id} – ${incident.device.code}|">Sự cố #1</h2>
+    <span th:replace="~{fragments/common :: statusBadge(${incident.status})}"></span>
+    <a class="btn btn-link ms-auto" th:href="@{/incidents}">‹ Quay lại danh sách</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Thông tin sự cố</div>
+            <div class="card-body">
+                <div class="row mb-2"><div class="col-4 text-muted">Thiết bị</div><div class="col-8" th:text="|${incident.device.code} – ${incident.device.name}|">PC-A101-05</div></div>
+                <div class="row mb-2"><div class="col-4 text-muted">Phòng máy</div><div class="col-8" th:text="|${incident.device.room.code} – ${incident.device.room.name}|">A101</div></div>
+                <div class="row mb-2"><div class="col-4 text-muted">Loại lỗi</div><div class="col-8" th:text="${incident.errorType.name}">Loại lỗi</div></div>
+                <div class="row mb-2"><div class="col-4 text-muted">Mô tả</div><div class="col-8" th:text="${incident.description}">Mô tả</div></div>
+                <div class="row mb-2"><div class="col-4 text-muted">Người gửi</div><div class="col-8" th:text="${incident.reporterName != null} ? ${incident.reporterName} : '(không cung cấp)'">—</div></div>
+                <div class="row mb-2"><div class="col-4 text-muted">Liên hệ</div><div class="col-8" th:text="${incident.contact != null} ? ${incident.contact} : '(không cung cấp)'">—</div></div>
+                <div class="row mb-2"><div class="col-4 text-muted">Thời gian gửi</div><div class="col-8" th:text="${#temporals.format(incident.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</div></div>
+                <div class="row mb-2" th:if="${incident.receivedBy != null}"><div class="col-4 text-muted">Tiếp nhận bởi</div>
+                    <div class="col-8" th:text="|${incident.receivedBy.fullName} – ${#temporals.format(incident.receivedAt, 'dd/MM/yyyy HH:mm')}|">Tên</div></div>
+                <div class="row mb-2" th:if="${incident.completedAt != null}"><div class="col-4 text-muted">Hoàn thành lúc</div>
+                    <div class="col-8" th:text="${#temporals.format(incident.completedAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Xử lý sự cố</div>
+            <div class="card-body">
+                <!-- Thanh tiến trình 3 bước: Mới -> Đang xử lý -> Đã hoàn thành -->
+                <ol class="stepper">
+                    <li th:classappend="${incident.status.ordinal() > 0} ? 'done' : 'current'">Mới</li>
+                    <li th:classappend="${incident.status.ordinal() > 1} ? 'done' : (${incident.status.ordinal() == 1} ? 'current')">Đang xử lý</li>
+                    <li th:classappend="${incident.status.ordinal() == 2} ? 'done'">Đã hoàn thành</li>
+                </ol>
+
+                <!-- Chỉ Kỹ thuật viên mới có nút xử lý; Quản trị viên chỉ xem -->
+                <div sec:authorize="hasRole('TECHNICIAN')">
+                    <form th:if="${incident.status.name() == 'NEW'}" th:action="@{/incidents/{id}/accept(id=${incident.id})}" method="post">
+                        <p class="text-muted">Sự cố chưa có người tiếp nhận.</p>
+                        <button type="submit" class="btn btn-primary w-100">Tiếp nhận sự cố</button>
+                    </form>
+                    <form th:if="${incident.status.name() == 'IN_PROGRESS' and canHandle}" th:action="@{/incidents/{id}/status(id=${incident.id})}" method="post">
+                        <label class="form-label" for="status">Cập nhật trạng thái</label>
+                        <select class="form-select mb-2" id="status" name="status">
+                            <option value="COMPLETED">Đã hoàn thành</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary w-100">Cập nhật trạng thái</button>
+                    </form>
+                    <p class="text-muted" th:if="${incident.status.name() == 'IN_PROGRESS' and !canHandle}"
+                       th:text="|Sự cố đang do ${incident.receivedBy.fullName} xử lý.|"></p>
+                    <p class="text-success mb-0" th:if="${incident.status.name() == 'COMPLETED'}">Sự cố đã hoàn thành.</p>
+                </div>
+                <p class="text-muted mb-0" sec:authorize="hasRole('ADMIN')">Quản trị viên chỉ xem; kỹ thuật viên là người xử lý sự cố.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header fw-bold">Ghi chú sửa chữa</div>
+    <div class="card-body">
+        <div class="note mb-2" th:each="n : ${incident.notes}">
+            <div class="small fw-bold" th:text="|${n.user.fullName} · ${#temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm')}|">Tên · thời gian</div>
+            <div th:text="${n.content}">Nội dung ghi chú</div>
+        </div>
+        <p class="text-muted" th:if="${#lists.isEmpty(incident.notes)}">Chưa có ghi chú.</p>
+
+        <form th:if="${incident.status.name() == 'IN_PROGRESS' and canHandle}" sec:authorize="hasRole('TECHNICIAN')"
+              th:action="@{/incidents/{id}/notes(id=${incident.id})}" method="post" class="mt-3">
+            <label class="form-label" for="content">Thêm ghi chú</label>
+            <textarea class="form-control mb-2" id="content" name="content" rows="3" maxlength="1000" required
+                      placeholder="Nhập nội dung xử lý, kết quả sửa chữa (1–1000 ký tự)"></textarea>
+            <button type="submit" class="btn btn-primary">Lưu ghi chú</button>
+        </form>
+    </div>
+</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng nhập – LAMS</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/lams.css}">
+</head>
+<body class="login-body">
+<div class="card login-card shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="text-center brand-text brand-dark">LAMS</h1>
+        <p class="text-center text-muted">Hệ thống báo cáo và cảnh báo sự cố thiết bị</p>
+
+        <div class="alert alert-danger" th:if="${param.error != null}">Thông tin đăng nhập chưa đúng</div>
+        <div class="alert alert-danger" th:if="${param.locked != null}">Tài khoản đã bị khóa</div>
+        <div class="alert alert-success" th:if="${param.logout != null}">Bạn đã đăng xuất</div>
+
+        <!-- th:action tự thêm mã CSRF; tên ô phải là username và password (quy ước của Spring Security) -->
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label" for="username">Tên đăng nhập</label>
+                <input class="form-control" id="username" name="username" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Mật khẩu</label>
+                <input class="form-control" id="password" name="password" type="password" required>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Đăng nhập</button>
+        </form>
+        <hr>
+        <p class="small text-muted text-center mb-0">
+            Người gửi báo cáo không cần đăng nhập. Hãy quét mã QR dán trên thiết bị.
+        </p>
+    </div>
+</div>
+</body>
+</html>

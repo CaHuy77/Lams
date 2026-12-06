@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Quản lý phòng máy', 'rooms', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <form class="d-flex gap-2 flex-grow-1" th:action="@{/admin/rooms}" method="get">
+        <input class="form-control" name="q" th:value="${q}" placeholder="Tìm theo mã hoặc tên phòng">
+        <button class="btn btn-outline-secondary" type="submit">Tìm</button>
+    </form>
+    <a class="btn btn-primary" th:href="@{/admin/rooms/new}">+ Thêm phòng máy</a>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-white">
+    <thead><tr><th>Mã phòng</th><th>Tên phòng</th><th>Vị trí</th><th>Số thiết bị</th><th>Thao tác</th></tr></thead>
+    <tbody>
+        <tr th:each="row : ${rows}">
+            <td th:text="${row.room.code}">A101</td>
+            <td class="fw-bold" th:text="${row.room.name}">Phòng thực hành A101</td>
+            <td th:text="${row.room.location}">Tòa A, tầng 1</td>
+            <td th:text="${row.deviceCount}">6</td>
+            <td class="text-nowrap">
+                <a th:href="@{/admin/devices(roomId=${row.room.id})}">Xem thiết bị</a> |
+                <a th:href="@{/admin/rooms/{id}/edit(id=${row.room.id})}">Sửa</a> |
+                <form class="d-inline" th:action="@{/admin/rooms/{id}/delete(id=${row.room.id})}" method="post"
+                      onsubmit="return confirm('Bạn có chắc muốn xóa phòng này?');">
+                    <button type="submit" class="btn btn-link text-danger p-0 align-baseline">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="5" class="text-center text-muted">Chưa có dữ liệu</td></tr>
+    </tbody>
+</table>
+</div>
+</section>
+</body>
+</html>

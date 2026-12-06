@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Quản lý bảng loại lỗi', 'errortypes', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <form class="d-flex gap-2 flex-grow-1" th:action="@{/error-types}" method="get">
+        <input class="form-control" name="q" th:value="${q}" placeholder="Tìm theo tên loại lỗi">
+        <button class="btn btn-outline-secondary" type="submit">Tìm</button>
+    </form>
+    <a class="btn btn-primary" th:href="@{/error-types/new}">+ Thêm loại lỗi</a>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-white">
+    <thead><tr><th>Tên loại lỗi</th><th>Mô tả</th><th>Trạng thái</th><th>Số báo cáo đã dùng</th><th>Thao tác</th></tr></thead>
+    <tbody>
+        <tr th:each="row : ${rows}">
+            <td class="fw-bold" th:text="${row.errorType.name}">Không khởi động được</td>
+            <td th:text="${row.errorType.description}">Mô tả</td>
+            <td>
+                <span class="badge text-bg-success" th:if="${row.errorType.visible}">Hiển thị</span>
+                <span class="badge text-bg-secondary" th:unless="${row.errorType.visible}">Ẩn</span>
+            </td>
+            <td th:text="${row.usedCount}">0</td>
+            <td class="text-nowrap">
+                <a th:href="@{/error-types/{id}/edit(id=${row.errorType.id})}">Sửa</a> |
+                <form class="d-inline" th:action="@{/error-types/{id}/toggle(id=${row.errorType.id})}" method="post">
+                    <button type="submit" class="btn btn-link p-0 align-baseline" th:classappend="${row.errorType.visible} ? 'text-danger'"
+                            th:text="${row.errorType.visible} ? 'Ẩn' : 'Hiện'">Ẩn</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="5" class="text-center text-muted">Chưa có dữ liệu</td></tr>
+    </tbody>
+</table>
+</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Thống kê và cảnh báo', 'statistics', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<form class="row g-2 mb-3" th:action="@{/admin/statistics}" method="get">
+    <div class="col-6 col-md-3"><input type="date" class="form-control" name="from" th:value="${from}" title="Từ ngày"></div>
+    <div class="col-6 col-md-3"><input type="date" class="form-control" name="to" th:value="${to}" title="Đến ngày"></div>
+    <div class="col-8 col-md-3">
+        <select class="form-select" name="roomId">
+            <option value="">Phòng máy: Tất cả</option>
+            <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.code}"
+                    th:selected="${roomId != null and roomId == r.id}"></option>
+        </select>
+    </div>
+    <div class="col-4 col-md-3"><button class="btn btn-primary w-100" type="submit">Xem</button></div>
+</form>
+
+<!-- UC013: cảnh báo thiết bị thường xuyên lỗi (luôn tính theo 30 ngày gần nhất) -->
+<div class="card border-danger mb-3">
+    <div class="card-header bg-danger-subtle d-flex justify-content-between flex-wrap">
+        <span class="fw-bold">Cảnh báo thiết bị thường xuyên lỗi</span>
+        <span class="small text-danger-emphasis" th:text="|Từ ${threshold} sự cố trở lên trong ${windowDays} ngày gần nhất|"></span>
+    </div>
+    <div class="table-responsive">
+<table class="table align-middle mb-0">
+    <thead><tr><th>Mã thiết bị</th><th>Tên thiết bị</th><th>Phòng máy</th><th>Số sự cố</th><th>Sự cố gần nhất</th><th></th></tr></thead>
+    <tbody>
+        <tr th:each="a : ${alerts}">
+            <td class="fw-bold" th:text="${a.deviceCode}">PC-A101-05</td>
+            <td th:text="${a.deviceName}">Máy tính số 05</td>
+            <td th:text="${a.roomName}">Phòng thực hành A101</td>
+            <td><span class="badge text-bg-danger" th:text="${a.incidentCount} + ' sự cố'">4 sự cố</span></td>
+            <td th:text="${#temporals.format(a.lastIncidentAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</td>
+            <td><a th:href="@{/incidents(deviceCode=${a.deviceCode})}">Xem sự cố</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(alerts)}"><td colspan="6" class="text-center text-muted">Không có thiết bị cần cảnh báo</td></tr>
+    </tbody>
+</table>
+    </div>
+</div>
+
+<!-- UC012: thống kê trong khoảng thời gian đã chọn -->
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header fw-bold">Số sự cố theo thiết bị</div>
+            <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Thiết bị</th><th>Phòng</th><th>Số sự cố</th></tr></thead>
+                <tbody>
+                    <tr th:each="d : ${result.byDevice}">
+                        <td th:text="${d.deviceCode} + ' – ' + ${d.deviceName}">PC-A101-05</td>
+                        <td th:text="${d.roomName}">Phòng A101</td>
+                        <td class="fw-bold" th:text="${d.incidentCount}">4</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(result.byDevice)}"><td colspan="3" class="text-center text-muted">Không có dữ liệu</td></tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header fw-bold">Theo trạng thái</div>
+            <div class="card-body">
+                <div class="mb-2" th:each="s : ${result.byStatus}">
+                    <div class="d-flex justify-content-between small"><span th:text="${s.status.label}">Mới</span><span th:text="${s.count}">4</span></div>
+                    <div class="progress"><div class="progress-bar" th:classappend="${s.status.badgeClass}"
+                         th:style="'width:' + ${result.total > 0 ? s.count * 100 / result.total : 0} + '%'"></div></div>
+                </div>
+                <p class="text-muted mb-0" th:if="${#lists.isEmpty(result.byStatus)}">Không có dữ liệu</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header fw-bold">Theo phòng máy</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between" th:each="r : ${result.byRoom}">
+                    <span th:text="${r.name}">Phòng A101</span><span class="fw-bold" th:text="${r.count}">8</span>
+                </li>
+                <li class="list-group-item text-muted" th:if="${#lists.isEmpty(result.byRoom)}">Không có dữ liệu</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</section>
+</body>
+</html>

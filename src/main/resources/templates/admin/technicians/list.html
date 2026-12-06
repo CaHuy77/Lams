@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Quản lý tài khoản kỹ thuật viên', 'technicians', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <form class="d-flex gap-2 flex-grow-1" th:action="@{/admin/technicians}" method="get">
+        <input class="form-control" name="q" th:value="${q}" placeholder="Tìm theo tên đăng nhập hoặc họ tên">
+        <button class="btn btn-outline-secondary" type="submit">Tìm</button>
+    </form>
+    <a class="btn btn-primary" th:href="@{/admin/technicians/new}">+ Thêm tài khoản</a>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-white">
+    <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Email</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.username}">ktv01</td>
+            <td class="fw-bold" th:text="${u.fullName}">Nguyễn Văn An</td>
+            <td th:text="${u.email}">ktv01@lams.local</td>
+            <td>
+                <span class="badge text-bg-success" th:if="${u.enabled}">Hoạt động</span>
+                <span class="badge text-bg-secondary" th:unless="${u.enabled}">Bị khóa</span>
+            </td>
+            <td class="text-nowrap">
+                <a th:href="@{/admin/technicians/{id}/edit(id=${u.id})}">Sửa</a> |
+                <form class="d-inline" th:action="@{/admin/technicians/{id}/toggle(id=${u.id})}" method="post"
+                      onsubmit="return confirm('Bạn có chắc muốn đổi trạng thái tài khoản này?');">
+                    <button type="submit" class="btn btn-link p-0 align-baseline" th:classappend="${u.enabled} ? 'text-danger'"
+                            th:text="${u.enabled} ? 'Khóa' : 'Mở khóa'">Khóa</button>
+                </form> |
+                <form class="d-inline" th:action="@{/admin/technicians/{id}/delete(id=${u.id})}" method="post"
+                      onsubmit="return confirm('Xóa vĩnh viễn tài khoản này? Các sự cố đã hoàn thành do người này xử lý cũng sẽ bị xóa. Không xóa được nếu đang tiếp nhận sự cố chưa xong.');">
+                    <button type="submit" class="btn btn-link text-danger p-0 align-baseline">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(users)}"><td colspan="5" class="text-center text-muted">Chưa có dữ liệu</td></tr>
+    </tbody>
+</table>
+</div>
+</section>
+</body>
+</html>

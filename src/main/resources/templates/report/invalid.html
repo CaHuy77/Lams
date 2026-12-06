@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/public :: publicLayout('Mã QR không hợp lệ', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="text-center my-4">
+    <div class="warn-circle">!</div>
+    <h2 class="h4 mt-3" th:text="${inactive} ? 'Thiết bị đã ngừng sử dụng' : 'Mã QR không hợp lệ'">Mã QR không hợp lệ</h2>
+    <p class="text-muted" th:if="${inactive}">Thiết bị này đã ngừng sử dụng nên không nhận báo cáo sự cố nữa.</p>
+    <p class="text-muted" th:unless="${inactive}">Thiết bị không tồn tại hoặc mã QR đã bị thay đổi.
+        Vui lòng báo cho quản trị viên hoặc kỹ thuật viên của phòng máy để được hỗ trợ.</p>
+</div>
+</section>
+</body>
+</html>

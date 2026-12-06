@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Quản lý thiết bị', 'devices', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <form class="d-flex flex-wrap gap-2 flex-grow-1" th:action="@{/admin/devices}" method="get">
+        <input class="form-control w-auto flex-grow-1" name="q" th:value="${q}" placeholder="Tìm theo mã hoặc tên thiết bị">
+        <select class="form-select w-auto" name="roomId">
+            <option value="">Phòng máy: Tất cả</option>
+            <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.code}"
+                    th:selected="${roomId != null and roomId == r.id}"></option>
+        </select>
+        <button class="btn btn-outline-secondary" type="submit">Lọc</button>
+    </form>
+    <a class="btn btn-primary" th:href="@{/admin/devices/new}">+ Thêm thiết bị</a>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-white">
+    <thead><tr><th>Mã thiết bị</th><th>Tên thiết bị</th><th>Loại</th><th>Phòng</th><th>Trạng thái</th><th>Mã QR</th><th>Thao tác</th></tr></thead>
+    <tbody>
+        <tr th:each="row : ${rows}">
+            <td th:text="${row.device.code}">PC-A101-01</td>
+            <td class="fw-bold" th:text="${row.device.name}">Máy tính số 01</td>
+            <td th:text="${row.device.type.label}">Máy tính</td>
+            <td th:text="${row.device.room.code}">A101</td>
+            <td><span th:replace="~{fragments/common :: deviceStatusBadge(${row.device.status})}"></span></td>
+            <td>
+                <span class="badge text-bg-success" th:if="${row.qrCreated}">Đã có</span>
+                <span class="badge text-bg-warning" th:unless="${row.qrCreated}">Chưa có</span>
+            </td>
+            <td class="text-nowrap">
+                <a th:href="@{/admin/devices/{id}/qr(id=${row.device.id})}" th:text="${row.qrCreated} ? 'Xem QR' : 'Tạo QR'">Xem QR</a> |
+                <a th:href="@{/admin/devices/{id}/edit(id=${row.device.id})}">Sửa</a> |
+                <form class="d-inline" th:action="@{/admin/devices/{id}/delete(id=${row.device.id})}" method="post"
+                      onsubmit="return confirm('Chỉ xóa được thiết bị đã Ngừng sử dụng. Lịch sử sự cố và mã QR của thiết bị sẽ bị xóa theo. Tiếp tục?');">
+                    <button type="submit" class="btn btn-link text-danger p-0 align-baseline">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="7" class="text-center text-muted">Không tìm thấy thiết bị phù hợp</td></tr>
+    </tbody>
+</table>
+</div>
+</section>
+</body>
+</html>

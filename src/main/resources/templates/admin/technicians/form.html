@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Quản lý tài khoản kỹ thuật viên', 'technicians', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+<div class="card form-card">
+    <div class="card-body">
+        <h2 class="h5 mb-3" th:text="${form.id == null} ? 'Thêm tài khoản kỹ thuật viên' : 'Sửa tài khoản kỹ thuật viên'">Biểu mẫu</h2>
+        <form th:action="${form.id == null} ? @{/admin/technicians} : @{/admin/technicians/{id}(id=${form.id})}" th:object="${form}" method="post" novalidate>
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            <div class="mb-3">
+                <label class="form-label" for="username">Tên đăng nhập <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="username" th:field="*{username}" th:errorclass="is-invalid" th:readonly="${form.id != null}">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+            <div class="form-text">4–50 ký tự, không có dấu cách; không đổi được khi sửa</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fullName">Họ tên <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="fullName" th:field="*{fullName}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" id="email" th:field="*{email}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Mật khẩu</label>
+                <input type="password" class="form-control" id="password" th:field="*{password}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            <div class="form-text">Tối thiểu 6 ký tự. Khi sửa: để trống nếu không đổi mật khẩu.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="confirmPassword">Xác nhận mật khẩu</label>
+                <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+            </div>
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="enabled" th:field="*{enabled}">
+                <label class="form-check-label" for="enabled">Tài khoản đang hoạt động</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/technicians}">Hủy</a>
+        </form>
+    </div>
+</div>
+</section>
+</body>
+</html>

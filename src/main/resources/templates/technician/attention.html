@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Thiết bị cần chú ý', 'attention', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="alert alert-warning" th:text="|Các thiết bị dưới đây có từ ${threshold} sự cố trở lên trong ${windowDays} ngày gần nhất, nên được kiểm tra kỹ hơn.|"></div>
+<div class="card"><div class="table-responsive">
+<table class="table align-middle mb-0">
+    <thead><tr><th>Mã thiết bị</th><th>Tên thiết bị</th><th>Phòng máy</th><th>Số sự cố</th><th>Sự cố gần nhất</th><th></th></tr></thead>
+    <tbody>
+        <tr th:each="a : ${alerts}">
+            <td class="fw-bold" th:text="${a.deviceCode}">PC-A101-05</td>
+            <td th:text="${a.deviceName}">Máy tính số 05</td>
+            <td th:text="${a.roomName}">Phòng thực hành A101</td>
+            <td><span class="badge text-bg-danger" th:text="${a.incidentCount} + ' sự cố'">4 sự cố</span></td>
+            <td th:text="${#temporals.format(a.lastIncidentAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</td>
+            <td><a th:href="@{/incidents(deviceCode=${a.deviceCode})}">Xem sự cố</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(alerts)}"><td colspan="6" class="text-center text-muted">Không có thiết bị cần chú ý</td></tr>
+    </tbody>
+</table>
+</div></div>
+</section>
+</body>
+</html>

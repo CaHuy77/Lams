@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Quản lý phòng máy', 'rooms', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+<div class="card form-card">
+    <div class="card-body">
+        <h2 class="h5 mb-3" th:text="${form.id == null} ? 'Thêm phòng máy' : 'Sửa phòng máy'">Biểu mẫu</h2>
+        <form th:action="${form.id == null} ? @{/admin/rooms} : @{/admin/rooms/{id}(id=${form.id})}" th:object="${form}" method="post" novalidate>
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            <div class="mb-3">
+                <label class="form-label" for="code">Mã phòng <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="code" th:field="*{code}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+            <div class="form-text">Duy nhất, tối đa 20 ký tự</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="name">Tên phòng <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="name" th:field="*{name}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="location">Vị trí</label>
+                <input type="text" class="form-control" id="location" th:field="*{location}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="note">Ghi chú</label>
+                <textarea class="form-control" rows="3" id="note" th:field="*{note}" th:errorclass="is-invalid"></textarea>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/rooms}">Hủy</a>
+        </form>
+    </div>
+</div>
+</section>
+</body>
+</html>

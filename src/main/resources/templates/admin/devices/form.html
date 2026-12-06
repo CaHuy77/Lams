@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Quản lý thiết bị', 'devices', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+<div class="card form-card">
+    <div class="card-body">
+        <h2 class="h5 mb-3" th:text="${form.id == null} ? 'Thêm thiết bị' : 'Sửa thiết bị'">Biểu mẫu</h2>
+        <form th:action="${form.id == null} ? @{/admin/devices} : @{/admin/devices/{id}(id=${form.id})}" th:object="${form}" method="post" novalidate>
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            <div class="mb-3">
+                <label class="form-label" for="roomId">Phòng máy <span class="text-danger">*</span></label>
+                <select class="form-select" id="roomId" th:field="*{roomId}" th:errorclass="is-invalid">
+                    <option value="">-- Chọn phòng máy --</option>
+                    <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.code + ' – ' + r.name}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('roomId')}" th:errors="*{roomId}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="code">Mã thiết bị <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="code" th:field="*{code}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+            <div class="form-text">Duy nhất, tối đa 30 ký tự (ví dụ PC-A101-06)</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="name">Tên thiết bị <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="name" th:field="*{name}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="type">Loại thiết bị <span class="text-danger">*</span></label>
+                <select class="form-select" id="type" th:field="*{type}" th:errorclass="is-invalid">
+                    <option value="">-- Chọn loại --</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+            </div>
+            <div class="mb-3">
+                <div class="form-label">Trạng thái</div>
+                <div class="form-check form-check-inline" th:each="s : ${statuses}">
+                    <input class="form-check-input" type="radio" th:field="*{status}" th:value="${s}">
+                    <label class="form-check-label" th:for="${#ids.prev('status')}" th:text="${s.label}">Hoạt động</label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="description">Mô tả / cấu hình</label>
+                <textarea class="form-control" rows="3" id="description" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/devices}">Hủy</a>
+        </form>
+    </div>
+</div>
+</section>
+</body>
+</html>

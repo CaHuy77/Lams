@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Mã QR thiết bị', 'devices', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card"><div class="card-body text-center">
+            <div th:if="${qr != null}">
+                <img class="qr-img" th:src="@{/admin/devices/{id}/qr/image(id=${device.id})}" alt="Mã QR của thiết bị">
+                <div class="fw-bold mt-2" th:text="${device.code}">PC-A101-05</div>
+                <a class="btn btn-primary mt-3" th:href="@{/admin/devices/{id}/qr/download(id=${device.id})}">Tải ảnh PNG</a>
+            </div>
+            <div th:if="${qr == null}">
+                <p class="text-muted">Thiết bị này chưa có mã QR.</p>
+                <form th:action="@{/admin/devices/{id}/qr(id=${device.id})}" method="post">
+                    <button type="submit" class="btn btn-primary">Tạo mã QR</button>
+                </form>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-md-7">
+        <div class="card mb-3"><div class="card-header fw-bold">Thông tin thiết bị</div>
+            <div class="card-body">
+                <div class="row mb-1"><div class="col-4 text-muted">Mã thiết bị</div><div class="col-8" th:text="${device.code}">PC-A101-05</div></div>
+                <div class="row mb-1"><div class="col-4 text-muted">Tên thiết bị</div><div class="col-8" th:text="${device.name}">Máy tính số 05</div></div>
+                <div class="row mb-1"><div class="col-4 text-muted">Phòng máy</div><div class="col-8" th:text="${device.room.code + ' – ' + device.room.name}">A101</div></div>
+                <div class="row mb-1" th:if="${qr != null}"><div class="col-4 text-muted">Ngày tạo mã QR</div><div class="col-8" th:text="${#temporals.format(qr.createdAt, 'dd/MM/yyyy')}">01/01/2026</div></div>
+                <div th:if="${qr != null}" class="mt-3">
+                    <div class="text-muted small">Đường dẫn nằm trong mã QR</div>
+                    <code class="d-block text-break" th:text="${url}">http://localhost:8080/report/...</code>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-info">Mã QR không đổi khi sửa thông tin thiết bị. In ảnh rồi dán lên thiết bị.</div>
+        <a class="btn btn-outline-secondary" th:href="@{/admin/devices}">‹ Quay lại danh sách thiết bị</a>
+    </div>
+</div>
+</section>
+</body>
+</html>

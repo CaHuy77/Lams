@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  KHUNG TRANG chung cho Quản trị viên và Kỹ thuật viên.
+  Cách dùng ở trang con:  th:replace="~{fragments/layout :: layout('Tiêu đề', 'mục-menu', ~{::section})}"
+-->
+<html lang="vi" th:fragment="layout(title, active, content)" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' – LAMS'">LAMS</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/lams.css}">
+</head>
+<body>
+<div class="d-flex">
+    <!-- Menu trái (màn hình lớn) -->
+    <nav class="sidebar d-none d-lg-flex flex-column p-3">
+        <div class="brand-text">LAMS</div>
+        <small class="brand-role" sec:authorize="hasRole('ADMIN')">Quản trị viên</small>
+        <small class="brand-role" sec:authorize="hasRole('TECHNICIAN')">Kỹ thuật viên</small>
+        <div th:replace="~{fragments/common :: menu(${active})}"></div>
+    </nav>
+
+    <div class="flex-grow-1 main-area">
+        <!-- Thanh trên -->
+        <header class="topbar d-flex align-items-center gap-2 px-3">
+            <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas"
+                    data-bs-target="#mobileMenu" aria-label="Mở menu">&#9776;</button>
+            <h1 class="h5 mb-0 flex-grow-1" th:text="${title}">Tiêu đề</h1>
+            <span class="small text-muted text-end">
+                <span sec:authentication="name">tên đăng nhập</span> ·
+                <span sec:authorize="hasRole('ADMIN')">Quản trị viên</span>
+                <span sec:authorize="hasRole('TECHNICIAN')">Kỹ thuật viên</span>
+            </span>
+        </header>
+
+        <main class="p-3 p-lg-4">
+            <!-- Thông báo sau khi thao tác (do controller gửi bằng flash attribute) -->
+            <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+            <!-- Nội dung của trang con được chèn vào đây -->
+            <div th:replace="${content}"></div>
+        </main>
+    </div>
+</div>
+
+<!-- Menu dạng ngăn kéo (điện thoại) -->
+<div class="offcanvas offcanvas-start sidebar" tabindex="-1" id="mobileMenu">
+    <div class="offcanvas-header">
+        <span class="brand-text">LAMS</span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div th:replace="~{fragments/common :: menu(${active})}"></div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

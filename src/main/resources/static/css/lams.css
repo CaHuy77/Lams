@@ -1,0 +1,59 @@
+/* LAMS - giao diện: dùng Bootstrap 5 và một ít CSS riêng */
+:root { --navy: #1F3864; --navy-light: #2D4A82; }
+
+body { background: #F4F6FA; }
+
+/* Menu trái */
+.sidebar { width: 240px; min-height: 100vh; background: var(--navy); color: #fff; flex-shrink: 0; }
+.sidebar.offcanvas { width: 260px; }
+.brand-text { font-size: 1.6rem; font-weight: 800; color: #fff; }
+.brand-text.brand-dark { color: var(--navy); }
+.brand-role { color: #B8C4DD; }
+.sidebar .nav-link { color: #D5DDEE; border-radius: 8px; padding: .5rem .75rem; }
+.sidebar .nav-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.sidebar .nav-link.active { background: var(--navy-light); color: #fff; font-weight: 700; }
+
+/* Vùng nội dung */
+.main-area { min-width: 0; }
+.topbar { height: 64px; background: #fff; border-bottom: 1px solid #CBD2DE; }
+
+/* Nút chính dùng màu navy */
+.btn-primary { --bs-btn-bg: var(--navy); --bs-btn-border-color: var(--navy);
+               --bs-btn-hover-bg: var(--navy-light); --bs-btn-hover-border-color: var(--navy-light);
+               --bs-btn-active-bg: var(--navy-light); --bs-btn-active-border-color: var(--navy-light); }
+
+/* Thẻ số liệu */
+.stat-num { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+.stat-card { border-radius: 10px; }
+
+/* Biểu mẫu */
+.form-card { max-width: 640px; }
+
+/* Thanh tiến trình 3 bước của sự cố */
+.stepper { display: flex; list-style: none; padding: 0; margin: 0 0 1rem; }
+.stepper li { flex: 1; text-align: center; position: relative; color: #566074; font-size: .85rem; padding-top: 32px; }
+.stepper li::before { content: ""; position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+                      width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid #CBD2DE; }
+.stepper li::after { content: ""; position: absolute; top: 13px; left: -50%; width: 100%; height: 2px; background: #CBD2DE; z-index: -1; }
+.stepper li:first-child::after { display: none; }
+.stepper li.done::before { background: var(--navy); border-color: var(--navy); }
+.stepper li.current::before { border-color: var(--navy); box-shadow: inset 0 0 0 4px var(--navy); }
+.stepper li.done, .stepper li.current { color: #1F2937; font-weight: 600; }
+
+.note { background: #EAEFF7; border-radius: 8px; padding: .5rem .75rem; }
+
+/* Mã QR */
+.qr-img { max-width: 100%; width: 320px; }
+
+/* Trang đăng nhập và trang lỗi */
+.login-body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-card { width: 100%; max-width: 420px; margin: 1rem; }
+
+/* Trang báo cáo cho điện thoại */
+.public-bar { background: var(--navy); color: #fff; padding: .75rem 1rem; display: flex; align-items: baseline; gap: .75rem; }
+.public-bar .brand-text { font-size: 1.3rem; }
+.public-main { max-width: 520px; }
+.success-circle, .warn-circle { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto; display: flex;
+                                align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 700; }
+.success-circle { background: #D1FAE5; color: #065F46; }
+.warn-circle { background: #FEF3C7; color: #78350F; }

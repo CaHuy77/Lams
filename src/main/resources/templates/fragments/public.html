@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- KHUNG TRANG cho người gửi báo cáo (không cần đăng nhập, thiết kế cho điện thoại). -->
+<html lang="vi" th:fragment="publicLayout(title, content)" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' – LAMS'">LAMS</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/lams.css}">
+</head>
+<body class="public-body">
+<header class="public-bar">
+    <span class="brand-text">LAMS</span>
+    <span class="small">Báo cáo sự cố thiết bị</span>
+</header>
+<main class="container py-3 public-main">
+    <div th:replace="${content}"></div>
+</main>
+</body>
+</html>

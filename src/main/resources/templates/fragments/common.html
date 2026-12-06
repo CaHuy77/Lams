@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Các mảnh giao diện dùng lại nhiều nơi: menu và nhãn trạng thái. -->
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Menu: mục nào hiện ra tùy vai trò đăng nhập (sec:authorize) -->
+<ul class="nav flex-column mt-3" th:fragment="menu(active)">
+    <th:block sec:authorize="hasRole('ADMIN')">
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/dashboard}">Tổng quan</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'rooms'} ? 'active'" th:href="@{/admin/rooms}">Phòng máy</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'devices'} ? 'active'" th:href="@{/admin/devices}">Thiết bị</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'technicians'} ? 'active'" th:href="@{/admin/technicians}">Tài khoản kỹ thuật viên</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'errortypes'} ? 'active'" th:href="@{/error-types}">Loại lỗi</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'incidents'} ? 'active'" th:href="@{/incidents}">Sự cố</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'statistics'} ? 'active'" th:href="@{/admin/statistics}">Thống kê và cảnh báo</a></li>
+    </th:block>
+    <th:block sec:authorize="hasRole('TECHNICIAN')">
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/dashboard}">Tổng quan</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'incidents'} ? 'active'" th:href="@{/incidents}">Danh sách sự cố</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'errortypes'} ? 'active'" th:href="@{/error-types}">Loại lỗi</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'attention'} ? 'active'" th:href="@{/technician/attention-devices}">Thiết bị cần chú ý</a></li>
+    </th:block>
+    <li class="nav-item mt-4 border-top pt-2">
+        <!-- Đăng xuất phải là POST (có mã CSRF do th:action tự thêm) -->
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="nav-link btn btn-link text-start w-100">Đăng xuất</button>
+        </form>
+    </li>
+</ul>
+
+<!-- Nhãn trạng thái sự cố: Mới / Đang xử lý / Đã hoàn thành -->
+<span th:fragment="statusBadge(status)" class="badge" th:classappend="${status.badgeClass}" th:text="${status.label}">Mới</span>
+
+<!-- Nhãn trạng thái thiết bị: Hoạt động / Ngừng sử dụng -->
+<span th:fragment="deviceStatusBadge(status)" class="badge" th:classappend="${status.badgeClass}" th:text="${status.label}">Hoạt động</span>
+
+</body>
+</html>

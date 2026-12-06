@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- Trang con: chỉ viết phần nội dung trong <section>, khung trang (menu, tiêu đề) lấy từ fragments/layout.html -->
+<html th:replace="~{fragments/layout :: layout('Danh sách sự cố', 'incidents', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<form class="row g-2 mb-3" th:action="@{/incidents}" method="get">
+    <div class="col-6 col-md-2">
+        <select class="form-select" name="status">
+            <option value="">Trạng thái: Tất cả</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}"></option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <select class="form-select" name="roomId">
+            <option value="">Phòng: Tất cả</option>
+            <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.code}"
+                    th:selected="${roomId != null and roomId == r.id}"></option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2"><input class="form-control" name="deviceCode" th:value="${deviceCode}" placeholder="Mã thiết bị"></div>
+    <div class="col-6 col-md-2"><input type="date" class="form-control" name="from" th:value="${from}" title="Từ ngày"></div>
+    <div class="col-6 col-md-2"><input type="date" class="form-control" name="to" th:value="${to}" title="Đến ngày"></div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Lọc</button>
+        <a class="btn btn-link" th:href="@{/incidents}">Xóa lọc</a>
+    </div>
+</form>
+
+<!-- Màn hình lớn: dạng bảng -->
+<div class="table-responsive d-none d-md-block">
+<table class="table table-hover align-middle bg-white">
+    <thead><tr><th>Mã</th><th>Thiết bị</th><th>Phòng</th><th>Loại lỗi</th><th>Trạng thái</th><th>Thời gian gửi</th><th>KTV tiếp nhận</th><th></th></tr></thead>
+    <tbody>
+        <tr th:each="i : ${page.content}">
+            <td th:text="'#' + ${i.id}">#1</td>
+            <td th:text="${i.device.code}">PC-A101-01</td>
+            <td th:text="${i.device.room.code}">A101</td>
+            <td th:text="${i.errorType.name}">Loại lỗi</td>
+            <td><span th:replace="~{fragments/common :: statusBadge(${i.status})}"></span></td>
+            <td th:text="${#temporals.format(i.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</td>
+            <td th:text="${i.receivedBy != null} ? ${i.receivedBy.fullName} : '—'">—</td>
+            <td><a th:href="@{/incidents/{id}(id=${i.id})}">Xem</a></td>
+        </tr>
+        <tr th:if="${page.empty}"><td colspan="8" class="text-center text-muted">Không tìm thấy sự cố phù hợp</td></tr>
+    </tbody>
+</table>
+</div>
+
+<!-- Điện thoại: dạng thẻ -->
+<div class="d-md-none">
+    <a class="card mb-2 text-decoration-none text-body" th:each="i : ${page.content}" th:href="@{/incidents/{id}(id=${i.id})}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <span class="fw-bold" th:text="|#${i.id} · ${i.device.code}|">#1 · PC-A101-01</span>
+                <span th:replace="~{fragments/common :: statusBadge(${i.status})}"></span>
+            </div>
+            <div th:text="${i.errorType.name}">Loại lỗi</div>
+            <div class="small text-muted" th:text="|Phòng ${i.device.room.code} · ${#temporals.format(i.createdAt, 'dd/MM/yyyy HH:mm')}|">Phòng A101</div>
+        </div>
+    </a>
+    <p class="text-center text-muted" th:if="${page.empty}">Không tìm thấy sự cố phù hợp</p>
+</div>
+
+<!-- Phân trang -->
+<div class="d-flex justify-content-between align-items-center" th:if="${page.totalPages > 1}">
+    <span class="text-muted small" th:text="|Trang ${page.number + 1} / ${page.totalPages} – tổng ${page.totalElements} sự cố|">Trang 1 / 2</span>
+    <div>
+        <a class="btn btn-outline-secondary btn-sm" th:if="${page.hasPrevious()}"
+           th:href="@{/incidents(page=${page.number - 1}, status=${status}, roomId=${roomId}, deviceCode=${deviceCode}, from=${from}, to=${to})}">‹ Trước</a>
+        <a class="btn btn-outline-secondary btn-sm" th:if="${page.hasNext()}"
+           th:href="@{/incidents(page=${page.number + 1}, status=${status}, roomId=${roomId}, deviceCode=${deviceCode}, from=${from}, to=${to})}">Sau ›</a>
+    </div>
+</div>
+</section>
+</body>
+</html>

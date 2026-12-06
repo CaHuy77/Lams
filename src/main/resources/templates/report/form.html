@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html th:replace="~{fragments/public :: publicLayout('Báo cáo sự cố', ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section>
+
+<h2 class="h4">Báo cáo sự cố</h2>
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="small text-muted">THIẾT BỊ CẦN BÁO LỖI</div>
+        <div class="fs-5 fw-bold" th:text="${device.name}">Máy tính số 05</div>
+        <div>Mã thiết bị: <span th:text="${device.code}">PC-A101-05</span></div>
+        <div class="text-muted" th:text="|${device.room.name}${device.room.location != null ? ' – ' + device.room.location : ''}|">Phòng thực hành A101</div>
+    </div>
+</div>
+<form th:action="@{/report/{token}(token=${token})}" th:object="${form}" method="post" novalidate>
+    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+    <div class="mb-3">
+        <label class="form-label" for="errorTypeId">Loại lỗi <span class="text-danger">*</span></label>
+        <select class="form-select form-select-lg" id="errorTypeId" th:field="*{errorTypeId}" th:errorclass="is-invalid">
+            <option value="">Chọn loại lỗi</option>
+            <option th:each="t : ${errorTypes}" th:value="${t.id}" th:text="${t.name}"></option>
+        </select>
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('errorTypeId')}" th:errors="*{errorTypeId}"></div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="description">Mô tả sự cố <span class="text-danger">*</span></label>
+        <textarea class="form-control" rows="4" id="description" th:field="*{description}" th:errorclass="is-invalid"
+                  placeholder="Mô tả tình trạng lỗi (10–1000 ký tự)" maxlength="1000"></textarea>
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="reporterName">Họ tên (tùy chọn)</label>
+        <input class="form-control form-control-lg" id="reporterName" th:field="*{reporterName}" th:errorclass="is-invalid" placeholder="Nhập họ tên nếu muốn">
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('reporterName')}" th:errors="*{reporterName}"></div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="contact">Liên hệ (tùy chọn)</label>
+        <input class="form-control form-control-lg" id="contact" th:field="*{contact}" th:errorclass="is-invalid" placeholder="Email hoặc số điện thoại">
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('contact')}" th:errors="*{contact}"></div>
+        <div class="form-text">Để kỹ thuật viên liên hệ khi cần.</div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100">Gửi báo cáo</button>
+    <p class="text-center text-muted small mt-2">Không cần đăng nhập</p>
+</form>
+</section>
+</body>
+</html>
