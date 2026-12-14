@@ -32,7 +32,9 @@ spring.datasource.password=<mật khẩu MySQL của bạn>
 
 ## Sau đó mở CMD và chạy lần lượt:
 cd /d <đường dẫn thư mục LAMS>
+
 mysql -u root -p --default-character-set=utf8mb4 < database\lams.sql
+
 mvn spring-boot:run
 
 ## 3. Địa chỉ truy cập
